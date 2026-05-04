@@ -14,13 +14,9 @@ const PRESENCE_FLUSH_INTERVAL_MS = 1000 * 5
 
 const PRESENCE_FLUSH_CHUNK_SIZE = 100
 
-const PRESENCE_FLUSH_RETRY_MS = 1000 * 30
-
 const pendingLastOnlineByUser = new Map<string, number>()
 
 let isPresenceFlushRunning = false
-
-let presenceFlushRetryAtMs = 0
 
 function getInactiveCutoffMs() {
   const cutoff = new Date()
@@ -39,52 +35,9 @@ function takePendingLastOnlineChunk() {
   )
 }
 
-function getErrorCause(error: unknown) {
-  if (error instanceof Error) return error.cause
-  return undefined
-}
-
-function getErrorStatus(error: unknown) {
-  const cause = getErrorCause(error)
-  if (cause instanceof Error) {
-    const status = Reflect.get(cause, "status")
-    if (typeof status === "number") return status
-  }
-
-  return undefined
-}
-
-function getErrorCode(error: unknown) {
-  if (!(error instanceof Error)) return undefined
-
-  const code = Reflect.get(error, "code")
-  if (typeof code === "string") return code
-
-  return undefined
-}
-
-function isRateLimitError(error: unknown) {
-  return getErrorStatus(error) === 429
-}
-
-function shouldReconnectDatabase(error: unknown) {
-  if (!(error instanceof Error)) return false
-
-  const message = error.message.toLowerCase()
-  if (message.includes("client is closed")) return true
-  if (message.includes("connection")) return true
-
-  const cause = getErrorCause(error)
-  if (!(cause instanceof Error)) return false
-
-  const causeMessage = cause.message.toLowerCase()
-  return causeMessage.includes("client is closed")
-}
-
 async function flushPendingLastOnline() {
   if (isPresenceFlushRunning) return
   if (pendingLastOnlineByUser.size === 0) return
-  if (Date.now() < presenceFlushRetryAtMs) return
 
   isPresenceFlushRunning = true
 
@@ -108,8 +61,6 @@ async function flushPendingLastOnline() {
       })
       .run()
 
-    presenceFlushRetryAtMs = 0
-
     for (const [userId, lastOnlineAt] of chunk) {
       if (pendingLastOnlineByUser.get(userId) !== lastOnlineAt) continue
       pendingLastOnlineByUser.delete(userId)
@@ -119,27 +70,7 @@ async function flushPendingLastOnline() {
       `[inactive-users] flushed ${chunk.length} last-online update${chunk.length === 1 ? "" : "s"}`,
     )
   } catch (error) {
-    const status = getErrorStatus(error)
-    const code = getErrorCode(error)
-
-    console.error("[inactive-users] flush failed", {
-      code,
-      pending: pendingLastOnlineByUser.size,
-      status,
-    })
-
-    if (isRateLimitError(error)) {
-      presenceFlushRetryAtMs = Date.now() + PRESENCE_FLUSH_RETRY_MS
-      return
-    }
-
-    if (shouldReconnectDatabase(error)) {
-      try {
-        database.$client.reconnect()
-      } catch (reconnectError) {
-        console.error("[inactive-users] reconnect failed", reconnectError)
-      }
-    }
+    console.error("[inactive-users] flush failed", error)
   } finally {
     isPresenceFlushRunning = false
   }
