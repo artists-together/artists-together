@@ -139,8 +139,6 @@ async function bootstrapRulesChannel() {
       "\n" +
       "**Instagram:** https://instagram.com/artiststogether.online" +
       "\n" +
-      "**Bluesky:** https://bsky.app/profile/artiststogether.online" +
-      "\n" +
       "**Twitch:** https://twitch.tv/artiststogether" +
       "\n" +
       "**Youtube:** https://www.youtube.com/@artiststogether" +
@@ -162,11 +160,7 @@ async function bootstrapRulesChannel() {
     embeds: [
       {
         color: 0x3524f5,
-        description:
-          `Hey there! I am Pal *(Programmable Artistic Life-form)*, the assistant bot of Artists Together.` +
-          `\n` +
-          `\n` +
-          `I have been created to assist the community in creative-related matters. I am still in development, please be patient!`,
+        description: `Hey there! I am Pal *(Programmable Artistic Life-form)*, the assistant bot of Artists Together.`,
       },
     ],
   })
@@ -179,12 +173,11 @@ async function bootstrapRulesChannel() {
     ],
   })
 
-  const [roleModerator, roleVerified, roleUnverified, roleWeb, rolePal] =
+  const [roleModerator, roleVerified, roleUnverified, rolePal] =
     await Promise.all([
       getRole(ROLE.MOD),
       getRole(ROLE.VERIFIED),
       getRole(ROLE.UNVERIFIED),
-      getRole(ROLE.WEB),
       getRole(ROLE.PAL),
     ])
 
@@ -198,8 +191,6 @@ async function bootstrapRulesChannel() {
           `${roleVerified} — Verified member involved in creative activities` +
           "\n" +
           `${roleUnverified} — Unverified member of the community` +
-          "\n" +
-          `${roleWeb} — Member registered in [artiststogether.online](https://www.artiststogether.online/)` +
           "\n" +
           `${rolePal} — This is Pal, our assistant bot`,
       },

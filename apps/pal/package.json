@@ -6,6 +6,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "dev": "NODE_ENV=development node --watch src/index.ts",
+    "seed": "NODE_ENV=production node src/scripts/seed.ts",
     "sync": "NODE_ENV=production node src/scripts/sync.ts",
     "start": "NODE_ENV=production node src/index.ts",
     "check": "tsc --noEmit"
