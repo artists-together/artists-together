@@ -1,22 +1,8 @@
 import "dotenv/config"
-import {
-  Client,
-  Partials,
-  GatewayIntentBits,
-  AttachmentBuilder,
-} from "discord.js"
+import { AttachmentBuilder } from "discord.js"
 import { readFileSync } from "node:fs"
-import { getChannel, getRole } from "../lib/client.ts"
+import { client, getChannel, getRole } from "../lib/client.ts"
 import { CHANNEL, ROLE } from "../lib/constants.ts"
-
-const bot = new Client({
-  intents: [
-    GatewayIntentBits.Guilds,
-    GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.GuildMessageReactions,
-  ],
-  partials: [Partials.Message, Partials.Channel, Partials.Reaction],
-})
 
 async function bootstrapRulesChannel() {
   const [rulesChannel, introductionsChannel] = await Promise.all([
@@ -33,7 +19,7 @@ async function bootstrapRulesChannel() {
   await rulesChannel.send({
     files: [
       new AttachmentBuilder(
-        readFileSync(`./public/images/banners/banner-about-rules.png`),
+        readFileSync(`./src/assets/images/banners/banner-about-rules.png`),
       ),
     ],
   })
@@ -151,7 +137,7 @@ async function bootstrapRulesChannel() {
   await rulesChannel.send({
     files: [
       new AttachmentBuilder(
-        readFileSync(`./public/images/banners/banner-pal.png`),
+        readFileSync(`./src/assets/images/banners/banner-pal.png`),
       ),
     ],
   })
@@ -168,7 +154,7 @@ async function bootstrapRulesChannel() {
   await rulesChannel.send({
     files: [
       new AttachmentBuilder(
-        readFileSync(`./public/images/banners/banner-roles.png`),
+        readFileSync(`./src/assets/images/banners/banner-roles.png`),
       ),
     ],
   })
@@ -198,9 +184,9 @@ async function bootstrapRulesChannel() {
   })
 }
 
-bot.once("clientReady", async () => {
+client.once("clientReady", async () => {
   await bootstrapRulesChannel()
   console.log("🎉")
 })
 
-await bot.login(process.env.DISCORD_BOT_TOKEN)
+await client.login(process.env.DISCORD_BOT_TOKEN)
